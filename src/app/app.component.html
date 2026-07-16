@@ -1,0 +1,68 @@
+<div class="page">
+  <header class="header">
+    <div class="date">{{ currentDateLabel() }}</div>
+    <div class="time">{{ currentTimeLabel() }}</div>
+  </header>
+
+  <div class="status-pill" [class.active]="isPunchedIn()">
+    {{ statusLabel() }}
+  </div>
+
+  <div class="punch-wrap">
+    <button
+      class="punch-btn"
+      [class.out]="isPunchedIn()"
+      (click)="onPunch()"
+    >
+      {{ isPunchedIn() ? 'Punch Out' : 'Punch In' }}
+    </button>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-labels">
+      <span>{{ formatMinutes(summary().effectiveMinutes) }} of {{ formatMinutes(510) }}</span>
+      <span>{{ progressPercent() | number: '1.0-0' }}%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" [class.complete]="summary().targetMet" [style.width.%]="progressPercent()"></div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Worked Time</div>
+      <div class="stat-value">{{ formatMinutes(summary().totalWorkingMinutes) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Effective Hours</div>
+      <div class="stat-value">{{ formatMinutes(summary().effectiveMinutes) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Break Time</div>
+      <div class="stat-value">{{ formatMinutes(summary().breakMinutes) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Remaining</div>
+      <div class="stat-value">{{ formatMinutes(summary().remainingMinutes) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">First In</div>
+      <div class="stat-value">{{ formatClock(summary().firstPunchIn) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Last Out</div>
+      <div class="stat-value">{{ isPunchedIn() ? '--:--' : formatClock(summary().lastPunchOut) }}</div>
+    </div>
+  </div>
+
+  <div class="sessions-section" *ngIf="attendance.todayRecord().sessions.length > 0">
+    <div class="sessions-title">Today's Sessions</div>
+    <div class="session-row" *ngFor="let s of attendance.todayRecord().sessions">
+      <span>{{ formatClock(s.punchIn) }}</span>
+      <span class="arrow">→</span>
+      <span>{{ s.punchOut ? formatClock(s.punchOut) : 'active' }}</span>
+    </div>
+  </div>
+
+  <button class="export-btn" (click)="onExport()">Export to Excel</button>
+</div>
